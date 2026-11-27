@@ -305,38 +305,41 @@ def get_recommendation_options(
     ]
 
     # Apply an explainable ML-informed decision score.
+   
+    # Risk-aware recommendation scoring.
     if ml_prediction is not None:
         delay_probability = float(
             ml_prediction["delay_probability"]
         )
-        predicted_days_late = float(
-            ml_prediction["predicted_days_late"]
+
+        predicted_late_risk = int(
+            ml_prediction["predicted_late_risk"]
         )
 
-        urgency = delay_probability * min(
-            max(predicted_days_late, 0) / 5,
-            1
+        # Prioritize speed when the model predicts a late shipment.
+        speed_weight = (
+            0.90 if predicted_late_risk == 1 else 0.35
         )
-        urgency = max(0.0, min(urgency, 1.0))
+        cost_weight = 1 - speed_weight
 
         for option in options:
-            delivery_speed = (
-                1 - min(
-                    option["delivery_days"] /
-                    max(max_delivery_days, 1),
-                    1
-                )
+            delivery_speed = 1 - min(
+                option["delivery_days"] /
+                max(max_delivery_days, 1),
+                1
             )
 
-            cost_efficiency = (
-                1 - min(option["extra_cost"] / 12000, 1)
+            cost_efficiency = 1 - min(
+                option["extra_cost"] / 12000,
+                1
             )
 
             option["score"] = round(
-                urgency * delivery_speed
-                + (1 - urgency) * cost_efficiency,
+                speed_weight * delivery_speed
+                + cost_weight * cost_efficiency,
                 4
             )
+
 
     action_options = [
         ActionOption(
