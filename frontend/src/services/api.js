@@ -46,3 +46,11 @@ export const getOutcomes = async () => {
     return [];
   }
 };
+// Get XGBoost prediction for a saved shipment
+export const getShipmentPrediction = async (shipmentId) => {
+  const response = await axios.get(
+    `${BASE_URL}/shipments/${encodeURIComponent(shipmentId)}/prediction`
+  );
+
+  return response.data;
+};
