@@ -317,9 +317,17 @@ def get_recommendation_options(
         )
 
         # Prioritize speed when the model predicts a late shipment.
-        speed_weight = (
-            0.90 if predicted_late_risk == 1 else 0.35
-        )
+        risk_category = ml_prediction["risk_category"]
+
+        # Category-specific recommendation priorities.
+        risk_weights = {
+          "High": 0.90,
+          "Medium": 0.70,
+          "Low": 0.35
+       }
+
+        speed_weight = risk_weights.get(risk_category, 0.70)
+        cost_weight = 1 - speed_weight
         cost_weight = 1 - speed_weight
 
         for option in options:
