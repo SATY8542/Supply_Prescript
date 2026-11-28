@@ -1,34 +1,34 @@
-# Supply_Prescript
+# SupplyPrescript
 
-SupplyPrescript is a shipment decision-support application that
-combines machine-learning-based delivery-risk prediction with shipment
-recommendations, decision execution, and outcome tracking.
+**SupplyPrescript** is a shipment decision-support application that combines machine-learning-based delivery-risk prediction with shipment recommendations, decision execution, and outcome tracking.
 
-The application contains a React frontend, a FastAPI backend, a
-PostgreSQL database, and an XGBoost machine-learning module.
-Project features
+The application consists of a React frontend, FastAPI backend, PostgreSQL database, and XGBoost machine-learning module.
+
+## 1. Project Features
+
 - Create and view shipments.
-- Predict shipment late-delivery risk and estimated days late using
-  the production XGBoost V2 models.
-- Retrieve recommendations for a shipment.
-- Execute a selected shipment decision.
-- Record actual decision outcomes and view outcome data for analytics.
-- Validate shipment predictions and backend functionality with
-  automated tests.
-Technology stack
-  Layer                               Technologies
-  Frontend                            React 19, Vite, React Router,
-Axios, Recharts, Framer Motion
+- Predict shipment late-delivery risk and estimated days late using XGBoost V2.
+- Retrieve recommendations for shipments.
+- Execute selected shipment decisions.
+- Record actual decision outcomes.
+- View outcome data through analytics.
+- Validate predictions and backend functionality using automated tests.
 
-  Backend                             Python, FastAPI, Pydantic, Uvicorn
+## 2. Technology Stack
 
-  Database                            PostgreSQL, Psycopg 3
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, Vite, React Router, Axios, Recharts, Framer Motion |
+| Backend | Python, FastAPI, Pydantic, Uvicorn |
+| Database | PostgreSQL, Psycopg 3 |
+| Machine Learning | Python, XGBoost, Pandas, NumPy, Scikit-learn, Joblib |
+| Testing | Pytest, unittest |
 
-  Machine learning                    Python, XGBoost, Pandas, NumPy,
-Scikit-learn, Joblib
-Testing                             Pytest, unittest
-Repository structure
+## 3. Project Structure
+
+```text
 Supply_Prescript/
+│
 ├── backend/
 │   ├── backups/
 │   ├── tests/
@@ -37,6 +37,7 @@ Supply_Prescript/
 │   ├── main.py
 │   ├── optimization.py
 │   └── requirements.txt
+│
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/
@@ -47,6 +48,7 @@ Supply_Prescript/
 │   │   │   └── api.js
 │   │   └── App.jsx
 │   └── package.json
+│
 ├── ml/
 │   ├── artifacts/
 │   ├── backups/
@@ -59,213 +61,350 @@ Supply_Prescript/
 │   │   └── validation and audit scripts
 │   ├── tests/
 │   └── requirements.txt
+│
 └── README.md
-Machine-learning module
-Production model
-The production prediction interface uses XGBoost V2. It combines two
-models:
-1. An XGBoost classifier that estimates late-delivery risk.
-2. An XGBoost regressor that estimates the expected number of days
-   late.
-The prediction interface is implemented in ml/src/predict.py.
+```
 
-Production artifacts expected by the prediction module:
+## 4. Machine Learning Module
+
+### Production Model
+
+The production prediction interface uses **XGBoost V2**, combining two machine-learning models:
+
+1. **XGBoost Classifier:** Predicts shipment late-delivery risk.
+2. **XGBoost Regressor:** Estimates the expected number of days late.
+
+The prediction interface is implemented in:
+
+`ml/src/predict.py`
+
+### Production Model Artifacts
+
+```text
 ml/artifacts/
 ├── delay_classifier.joblib
 ├── days_late_regressor.joblib
 └── model_metadata.json
-The prediction module uses the model metadata to load the configured
-classification threshold and model version. The production V2 threshold
-is 0.35.
-Input features
-The V2 model expects these 16 features:
-1. Type
-2. Category Id
-3. Category Name
-4. Customer Segment
-5. Department Id
-6. Department Name
-7. Market
-8. Order Item Discount
-9. Order Item Discount Rate
-10. Order Item Product Price
-11. Order Item Quantity
-12. Product Category Id
-13. Product Price
-14. Shipping Mode
-15. order_month
-16. order_dayofweek
-Dataset and validation
-The model evaluation report identifies DataCoSupplyChainDataset.csv as
-the source dataset.
-- Original dataset: 180,519 rows and 53 columns.
-- Cancelled rows excluded: 7,754.
-- Cleaned dataset: 172,765 rows.
-- Eligible unique orders: 62,897.
-- Split strategy: order-aware chronological 70:10:20.
-- Training: 132,175 rows across 44,027 orders.
-- Validation: 18,807 rows across 6,290 orders.
-- Test: 21,783 rows across 12,580 orders.
-- No order overlap was detected between the splits.
-The dataset file is expected under ml/data/. Use the dataset and
-preprocessing assumptions documented by the project when reproducing
-training.
-V2 evaluation results
-The following are the reported V2 test-set results:
+```
 
-  Classification metric      Result
-  Decision threshold           0.35
-Accuracy                  57.999%
-Precision                 57.894%
-Recall                    98.062%
-F1-score                  72.806%
-ROC-AUC                   74.429%
+The prediction module loads the model metadata, including the model version and classification threshold.
 
-Classification confusion matrix:
+**Production model version:** `xgboost-v2`
 
-  Actual / Predicted     On-time     Late
-  On-time                    387    8,907
-Late                       242   12,247
+**Classification threshold:** `0.35`
 
-Regression results:
+### Input Features
 
-  Regression metric               Result
-  Mean Absolute Error         0.702 days
-Root Mean Squared Error     0.891 days
+The V2 model uses the following 16 features:
 
-Evaluation note: V2 has high recall for late-risk shipments, but it
-also produces a substantial number of false positives. Its predictions
-should be treated as decision-support estimates, not guarantees of
-delivery outcomes.
+1. `Type`
+2. `Category Id`
+3. `Category Name`
+4. `Customer Segment`
+5. `Department Id`
+6. `Department Name`
+7. `Market`
+8. `Order Item Discount`
+9. `Order Item Discount Rate`
+10. `Order Item Product Price`
+11. `Order Item Quantity`
+12. `Product Category Id`
+13. `Product Price`
+14. `Shipping Mode`
+15. `order_month`
+16. `order_dayofweek`
 
-The detailed evaluation is in ml/reports/model_evaluation.md;
-structured metrics are in ml/reports/metrics.json. V3, V4, and V5
-files in the experiments and reports directories are experimental
-records; V2 remains the configured production model.
-Prerequisites
+### Dataset and Validation
+
+**Dataset:** `DataCoSupplyChainDataset.csv`
+
+| Dataset Information | Value |
+|---|---:|
+| Original records | 180,519 |
+| Original columns | 53 |
+| Cancelled rows excluded | 7,754 |
+| Cleaned records | 172,765 |
+| Eligible unique orders | 62,897 |
+
+### Data Splitting Strategy
+
+An order-aware chronological 70:10:20 split was used.
+
+| Split | Orders | Rows |
+|---|---:|---:|
+| Training | 44,027 | 132,175 |
+| Validation | 6,290 | 18,807 |
+| Testing | 12,580 | 21,783 |
+| **Total** | **62,897** | **172,765** |
+
+No order overlap was detected between the training, validation, and testing sets. Chronological ordering was also validated.
+
+### V2 Classification Evaluation
+
+The classification threshold was selected using maximum F1-score on validation data.
+
+| Metric | Test Result |
+|---|---:|
+| Decision Threshold | 0.35 |
+| Accuracy | 57.999% |
+| Precision | 57.894% |
+| Recall | 98.062% |
+| F1-score | 72.806% |
+| ROC-AUC | 74.429% |
+
+### Confusion Matrix
+
+| Actual / Predicted | On-time | Late |
+|---|---:|---:|
+| On-time | 387 | 8,907 |
+| Late | 242 | 12,247 |
+
+### Regression Evaluation
+
+| Metric | Result |
+|---|---:|
+| Mean Absolute Error (MAE) | 0.702 days |
+| Root Mean Squared Error (RMSE) | 0.891 days |
+
+**Evaluation Note:** The V2 classifier achieves high recall for late-risk shipments but generates a substantial number of false positives. Predictions should be treated as decision-support estimates, not guarantees of delivery outcomes.
+
+Detailed evaluation reports:
+
+- `ml/reports/model_evaluation.md`
+- `ml/reports/metrics.json`
+
+V3, V4, and V5 are retained as experimental model records. V2 remains the configured production model.
+
+## 5. Prerequisites
+
 Install the following before running the application:
-- Python 3.10 or a compatible Python version.
-- Node.js and npm.
-- PostgreSQL.
-- Git.
-The commands below use Windows PowerShell and assume the repository root
-is the current directory.
-Setup
-1. Clone the repository
+
+- Python 3.10 or compatible version
+- Node.js and npm
+- PostgreSQL
+- Git
+
+The following instructions use Windows PowerShell.
+
+## 6. Installation and Setup
+
+### Step 1: Clone the Repository
+
+```powershell
 git clone https://github.com/Tushardalu07/Supply_Prescript.git
+
 cd Supply_Prescript
-2. Create and activate a Python virtual environment
+```
+
+### Step 2: Create a Python Virtual Environment
+
+```powershell
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
-If PowerShell blocks activation, use the activation instructions
-appropriate for your local execution policy, or run the environment's
-Python executable directly.
-3. Install Python dependencies
-Install backend and ML dependencies:
+```
+
+### Step 3: Install Python Dependencies
+
+Install backend dependencies:
+
+```powershell
 python -m pip install -r backend/requirements.txt
+```
+
+Install machine-learning dependencies:
+
+```powershell
 python -m pip install -r ml/requirements.txt
-4. Configure PostgreSQL
-Start the PostgreSQL service and create the database if it does not
-already exist:
+```
+
+### Step 4: Configure PostgreSQL
+
+Start PostgreSQL and create the project database if it does not already exist.
+
+```sql
 CREATE DATABASE supply_prescript;
-The backend connection settings in backend/database.py currently use:
-- Host: localhost
-- Port: 5432
-- Database: supply_prescript
-- User: postgres
-- Password: read from the DB_PASSWORD environment variable
-Set the password in the current PowerShell session. The following
-prompts securely instead of putting the password in shell history:
+```
+
+The database configuration in `backend/database.py` uses:
+
+| Setting | Value |
+|---|---|
+| Host | localhost |
+| Port | 5432 |
+| Database | supply_prescript |
+| Username | postgres |
+| Password | DB_PASSWORD environment variable |
+
+Set the database password securely in PowerShell:
+
+```powershell
 $securePassword = Read-Host "Enter PostgreSQL password" -AsSecureString
+
 $env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
+```
+
 Initialize the database tables:
+
+```powershell
 python -m backend.init_db
-The initialization script creates the shipments, decisions, and
-outcomes tables and adds the ml_features JSONB column to shipments
-if it is missing.
+```
 
-Keep DB_PASSWORD set in the same PowerShell session used to start the
-backend.
-5. Start the backend
-From the repository root, with the virtual environment active and
-DB_PASSWORD set:
+The initialization script creates:
+
+- `shipments`
+- `decisions`
+- `outcomes`
+
+It also adds the `ml_features` JSONB column to the shipments table if it does not already exist.
+
+**Important:** Keep the `DB_PASSWORD` environment variable set in the same terminal session used to run the backend.
+
+### Step 5: Start the Backend
+
+From the project root:
+
+```powershell
 python -m uvicorn backend.main:app --reload --port 8001
-The API base URL used by the frontend is:
-http://localhost:8001
-The root endpoint is GET /. FastAPI's interactive API documentation is
-normally available at /docs while the server is running.
-6. Start the frontend
-Open a second PowerShell terminal:
+```
+
+Backend API:
+
+`http://localhost:8001`
+
+Interactive API documentation:
+
+`http://localhost:8001/docs`
+
+### Step 6: Start the Frontend
+
+Open a second PowerShell terminal.
+
+```powershell
 cd frontend
+```
+
+Install frontend dependencies:
+
+```powershell
 npm install
+```
+
+Start the development server:
+
+```powershell
 npm run dev
-Open the local URL printed by Vite in the terminal. The frontend API
-service currently targets http://localhost:8001.
-Backend API
-The following routes are defined in backend/main.py:
-  Method                  Endpoint                                     Purpose
-  GET                     /                                          API root
+```
 
-  GET                     /shipments                                 Retrieve shipments
+Open the local URL displayed by Vite in your browser.
 
-  POST                    /shipments                                 Create a shipment
+The frontend API service currently uses:
 
-  DELETE                  /shipments/{shipment_id}                   Delete a shipment
+`http://localhost:8001`
 
-  GET                     /shipments/{shipment_id}/recommendations   Retrieve shipment
-recommendations
+## 7. Backend API Endpoints
 
-  POST                    /shipments/{shipment_id}/execute           Execute a selected
-decision
+The following endpoints are defined in `backend/main.py`.
 
-  GET                     /outcomes                                  Retrieve recorded
-outcomes
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | API root |
+| GET | `/shipments` | Retrieve shipments |
+| POST | `/shipments` | Create a shipment |
+| DELETE | `/shipments/{shipment_id}` | Delete a shipment |
+| GET | `/shipments/{shipment_id}/recommendations` | Retrieve shipment recommendations |
+| POST | `/shipments/{shipment_id}/execute` | Execute a selected decision |
+| GET | `/outcomes` | Retrieve recorded outcomes |
+| PUT | `/outcomes/{decision_record_id}` | Update an outcome |
+| POST | `/predict` | Request a prediction |
+| GET | `/shipments/{shipment_id}/prediction` | Retrieve a saved shipment prediction |
 
-  PUT                     /outcomes/{decision_record_id}             Update an outcome
+For detailed request and response schemas, run the backend and visit:
 
-  POST                    /predict                                   Request a prediction
-GET                     /shipments/{shipment_id}/prediction        Retrieve a saved
-shipment prediction
-For exact request and response schemas, run the backend and inspect its
-interactive OpenAPI documentation at http://localhost:8001/docs.
-Database tables
-The database initialization script defines three tables:
-- shipments: shipment identifier, shipping days, expected days,
-  creation timestamp, and ML features stored as JSONB.
-- decisions: selected decision information, predicted days and
-  cost, score, and a reference to the shipment.
-- outcomes: actual days and cost associated with a decision
-  record.
-Foreign-key constraints connect decisions to shipments and outcomes to
-decisions.
-Testing
-Run the backend and ML test suites from the repository root:
+`http://localhost:8001/docs`
+
+## 8. Database Structure
+
+The application uses PostgreSQL with three main tables.
+
+### Shipments
+
+Stores:
+
+- Shipment identifier
+- Shipping days
+- Expected delivery days
+- Creation timestamp
+- ML features in JSONB format
+
+### Decisions
+
+Stores:
+
+- Shipment reference
+- Decision identifier
+- Decision type
+- Predicted delivery days
+- Predicted cost
+- Decision score
+- Creation timestamp
+
+### Outcomes
+
+Stores:
+
+- Decision record reference
+- Actual delivery days
+- Actual cost
+- Creation timestamp
+
+Foreign-key relationships connect decisions to shipments and outcomes to decisions.
+
+## 9. Testing
+
+Run the complete backend and machine-learning test suites from the project root:
+
+```powershell
 python -m pytest backend ml -v
-The project verification recorded 41 passed tests and 1 warning.
-Test results can vary with environment and dependency versions; rerun
-the command in your environment to verify.
-Team contributions
-The project work was divided across four members:
-  Member                              Responsibility
-  Satyendra                           Predictive ML model: data
-preparation, shipment delay
-classification and delay-duration
-prediction
+```
 
-  Shubham                             Optimization engine
+**Recorded test result:**
 
-  Aasavari                            Backend and PostgreSQL integration
-Tushar                              React frontend and dashboard
-Important notes
-- Do not commit database passwords or other secrets.
-- The frontend API base URL is currently configured directly in
-  frontend/src/services/api.js; update it if the backend is hosted
-  at a different address.
-- The production prediction module expects the V2 artifacts listed
-  above.
-- Keep experimental model scripts and reports separate from the
-  production prediction path.
-- Model outputs are estimates based on historical data and should be
-  evaluated alongside operational information.
-Repository
-GitHub: https://github.com/Tushardalu07/Supply_Prescript
+| Test Status | Result |
+|---|---:|
+| Passed | 41 |
+| Failed | 0 |
+| Warnings | 1 |
+
+The tests cover prediction validation, model version, classification threshold, risk categories, shipment validation, backend APIs, and optimization functionality.
+
+The warning is retained in the recorded test result; rerun the tests in your environment to verify the current status.
+
+## 10. Team Contributions
+
+The project work was divided among four team members.
+
+| Team Member | Responsibility |
+|---|---|
+| Satyendra | Predictive ML model, data preparation, shipment delay classification and delay-duration prediction |
+| Shubham | Optimization engine |
+| Aasavari | Backend development and PostgreSQL integration |
+| Tushar | React frontend and dashboard |
+
+## 11. Important Notes
+
+- Do not commit database passwords or other sensitive credentials.
+- The frontend API base URL is currently configured in `frontend/src/services/api.js`.
+- The production prediction module expects the XGBoost V2 artifacts listed above.
+- Keep experimental model scripts and reports separate from the production prediction path.
+- Model outputs are estimates based on historical data and should be evaluated alongside operational information.
+
+## 12. GitHub Repository
+
+**Project Repository:**
+
+https://github.com/Tushardalu07/Supply_Prescript
+
+---
+
+**SupplyPrescript — Intelligent Shipment Prediction and Decision Support System**
