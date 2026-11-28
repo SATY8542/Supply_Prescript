@@ -14,7 +14,6 @@ CLASSIFIER_PATH = ARTIFACTS / "delay_classifier.joblib"
 REGRESSOR_PATH = ARTIFACTS / "days_late_regressor.joblib"
 METADATA_PATH = ARTIFACTS / "model_metadata.json"
 
-
 # ---------------------------------------------------------
 # LOAD MODEL METADATA
 # ---------------------------------------------------------

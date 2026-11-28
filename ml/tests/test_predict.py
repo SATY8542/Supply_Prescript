@@ -16,7 +16,6 @@ from ml.src.predict import (
     validate_shipment,
 )
 
-
 ROOT = Path(__file__).resolve().parents[2]
 PREDICT_SCRIPT = ROOT / "ml" / "src" / "predict.py"
 
@@ -25,10 +24,6 @@ MODEL_FILES = [
     ROOT / "ml" / "artifacts" / "days_late_regressor.joblib",
 ]
 
-
-# ---------------------------------------------------------
-# SAMPLE SHIPMENT FIXTURE
-# ---------------------------------------------------------
 
 @pytest.fixture
 def sample_shipment():
@@ -51,10 +46,6 @@ def sample_shipment():
         "order_dayofweek": 2,
     }
 
-
-# ---------------------------------------------------------
-# MODEL OUTPUT TESTS
-# ---------------------------------------------------------
 
 class TestShipmentPrediction(unittest.TestCase):
 
@@ -104,17 +95,13 @@ class TestShipmentPrediction(unittest.TestCase):
         self.assertTrue(required.issubset(self.prediction))
 
     def test_probability_range(self):
-        probability = float(
-            self.prediction["delay_probability"]
-        )
+        probability = float(self.prediction["delay_probability"])
         self.assertTrue(math.isfinite(probability))
         self.assertGreaterEqual(probability, 0)
         self.assertLessEqual(probability, 1)
 
     def test_predicted_delay(self):
-        days = float(
-            self.prediction["predicted_days_late"]
-        )
+        days = float(self.prediction["predicted_days_late"])
         self.assertTrue(math.isfinite(days))
         self.assertGreaterEqual(days, 0)
 
@@ -131,16 +118,19 @@ class TestShipmentPrediction(unittest.TestCase):
         )
 
 
-# ---------------------------------------------------------
-# INPUT VALIDATION TESTS
-# ---------------------------------------------------------
-
 def test_valid_input_has_exact_training_features(sample_shipment):
     result = validate_shipment(sample_shipment)
     assert list(result.keys()) == EXPECTED_FEATURES
 
 
 def test_missing_feature_is_rejected(sample_shipment):
+    sample_shipment.pop("Category Name")
+
+    with pytest.raises(ValueError, match="Missing required"):
+        predict_shipment(sample_shipment)
+
+
+def test_missing_shipping_mode_is_rejected(sample_shipment):
     sample_shipment.pop("Shipping Mode")
 
     with pytest.raises(ValueError, match="Missing required"):
@@ -149,9 +139,7 @@ def test_missing_feature_is_rejected(sample_shipment):
 
 def test_extra_features_are_ignored(sample_shipment):
     sample_shipment["Unexpected Column"] = "extra"
-
     result = validate_shipment(sample_shipment)
-
     assert "Unexpected Column" not in result
 
 
@@ -171,7 +159,6 @@ def test_non_dictionary_input_is_rejected():
 
 def test_classification_threshold_is_loaded():
     from ml.src.predict import CLASSIFICATION_THRESHOLD
-
     assert CLASSIFICATION_THRESHOLD == 0.35
 
 
@@ -185,15 +172,9 @@ def test_prediction_contains_binary_late_risk(sample_shipment):
     assert result["model_version"] == "xgboost-v2"
 
 
-# ---------------------------------------------------------
-# QUANTITY VALIDATION TESTS
-# ---------------------------------------------------------
-
 def test_positive_quantity_is_accepted(sample_shipment):
     sample_shipment["Order Item Quantity"] = 1
-
     result = validate_shipment(sample_shipment)
-
     assert result["Order Item Quantity"] == 1
 
 
@@ -211,10 +192,6 @@ def test_zero_and_negative_quantity_are_rejected(
         predict_shipment(sample_shipment)
 
 
-# ---------------------------------------------------------
-# RISK CATEGORY BOUNDARY TESTS
-# ---------------------------------------------------------
-
 @pytest.mark.parametrize(
     "probability, expected_risk",
     [
@@ -231,9 +208,7 @@ def test_risk_category_boundaries(
 ):
     with patch(
         "ml.src.predict.classifier.predict_proba",
-        return_value=np.array(
-            [[1 - probability, probability]]
-        ),
+        return_value=np.array([[1 - probability, probability]]),
     ):
         result = predict_shipment(sample_shipment)
 
